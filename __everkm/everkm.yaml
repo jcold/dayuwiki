@@ -1,0 +1,22 @@
+config:
+  site:
+    name: 大余 Wiki
+    lang: zh
+    timezone: Asia/Shanghai
+
+  header_nav:
+    - title: 首页
+      url: /
+    - title: 专题
+      children:
+        - title: 漫剧
+          url: /manju/
+
+folders:
+  /:
+    query:
+      nav_file: /_nav.md
+  /漫剧/:
+    url_slug: manju
+    breadcrumbs:
+      - title: "[[漫剧]]"

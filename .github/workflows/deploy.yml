@@ -1,0 +1,73 @@
+# master 上 __everkm/dist 变化 → rsync 到 y5:/data/www/dayu-wiki/（https://dw.youlog.cn）
+# dist 在本机 make export 后提交；CI 不构建。
+name: deploy
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "__everkm/dist/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SSH key for y5 rsync
+        run: |
+          test -n "${{ secrets.SSH_PRIVATE_KEY_GITHUB_DEPLOY }}" || { echo "missing secret SSH_PRIVATE_KEY_GITHUB_DEPLOY"; exit 1; }
+          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY_GITHUB_DEPLOY }}" > id_rsa_daobox
+          chmod 600 id_rsa_daobox
+
+      - uses: addnab/docker-run-action@v3
+        with:
+          image: instrumentisto/rsync-ssh
+          options: -v ${{ github.workspace }}:/work
+          run: |
+            set -e
+            test -f /work/__everkm/dist/index.html || { echo "missing dist/index.html"; exit 1; }
+            ssh -o StrictHostKeyChecking=no -i /work/id_rsa_daobox -p 11022 \
+              root@y5.everkm.cn 'mkdir -p /data/www/dayu-wiki'
+            rsync -e "ssh -o StrictHostKeyChecking=no -i /work/id_rsa_daobox -p 11022" \
+              --recursive \
+              --verbose \
+              --checksum \
+              --delete \
+              --compress \
+              --delete-after \
+              /work/__everkm/dist/ \
+              root@y5.everkm.cn:/data/www/dayu-wiki/
+
+  notify:
+    runs-on: ubuntu-latest
+    needs: [deploy]
+    if: always()
+    steps:
+      - name: Notify workflow run
+        env:
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          WORKFLOW_NAME: ${{ github.workflow }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          ACTION_URL: ${{ github.server_url }}/${{ github.repository }}/actions
+          PYTHONIOENCODING: utf-8
+        run: |
+          python3 <<'PY' > /tmp/notify-payload.json
+          import json, os
+
+          result = os.environ["DEPLOY_RESULT"]
+          emoji = {"success": "✅", "failure": "❌", "cancelled": "🚫", "skipped": "⏭️"}.get(result, "❔")
+          print(json.dumps({
+              "subject": "dayu-wiki %s（%s %s）" % (os.environ["WORKFLOW_NAME"], emoji, result),
+              "body": chr(10).join([
+                  "site=https://dw.youlog.cn",
+                  "action=%s" % os.environ["ACTION_URL"],
+                  "commit=%s" % (os.environ.get("COMMIT_MESSAGE") or ""),
+              ]),
+          }, ensure_ascii=False))
+          PY
+          curl -s --location 'https://notify.dayu.me/api/notify/tg' \
+            -H 'Content-Type: application/json' \
+            --data-binary @/tmp/notify-payload.json

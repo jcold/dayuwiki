@@ -1,0 +1,6 @@
+node_modules/
+__everkm/cache/
+__everkm/theme/
+dist/
+!__everkm/dist/
+.DS_Store
