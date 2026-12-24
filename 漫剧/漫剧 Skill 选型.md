@@ -2,10 +2,10 @@
 id: 1798123310005
 title: 漫剧 Skill 选型
 created_at: 2026-12-24T22:41:49+08:00
-updated_at: 2026-12-24T22:41:49+08:00
+updated_at: 2026-12-24T23:02:36+08:00
 ---
 
-漫剧 Skill 大多是标准 `SKILL.md` 格式，能装进 Claude Code、Codex、WorkBuddy、OpenClaw（龙虾）等智能体。选哪个，主要看它对接哪个视频模型，以及做单集还是长连载。流程背景见 [[漫剧制作流程]]。
+漫剧 Skill 大多是标准 `SKILL.md` 格式，能装进 Claude Code、Codex、WorkBuddy、OpenClaw（龙虾）等智能体。选哪个，主要看它对接哪个视频模型，以及做单集还是长连载。流程背景见 [[漫剧制作流程]]，几个主流 Skill 的深入比较见 [[漫剧 Skill 差异对比]]。
 
 星数截至 2026-12 中下旬，来自 GitHub 和汇总页。
 
