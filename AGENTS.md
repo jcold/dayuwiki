@@ -3,7 +3,7 @@ id: 1798123310000
 title: 大余 Wiki 写作规则
 draft: true
 created_at: 2026-12-24T22:41:49+08:00
-updated_at: 2026-12-24T22:41:49+08:00
+updated_at: 2026-12-24T22:58:19+08:00
 ---
 
 # 大余 Wiki 写作规则
@@ -40,7 +40,7 @@ updated_at: 2026-12-24T22:41:49+08:00
 id: 1798123310123        # 毫秒时间戳，新建时生成一次，之后不改
 title: 词条标题
 created_at: 2026-12-24T22:41:49+08:00
-updated_at: 2026-12-24T22:41:49+08:00
+updated_at: 2026-12-24T22:58:19+08:00
 ---
 ```
 
@@ -53,4 +53,4 @@ make serve    # 本地预览
 make export   # 导出 HTML 到 __everkm/dist
 ```
 
-站点地址 https://dw.youlog.cn 。CI 不构建：本机 `make export` 后把 `__everkm/dist` 一起提交，推到 `master` 后 GitHub Action 把它 rsync 到 y5 的 `/data/www/dayu-wiki/`。
+站点地址 https://dw.youlog.cn 。CI 不构建：本机 `make export` 后把 `__everkm/dist` 一起提交，推到 `master` 后 GitHub Action 把它 rsync 到 y5 的 `/data/www/dayu-wiki/`。完整步骤见 `.github/README.md`。
