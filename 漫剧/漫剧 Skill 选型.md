@@ -2,7 +2,7 @@
 id: 1798123310005
 title: 漫剧 Skill 选型
 created_at: 2026-12-24T22:41:49+08:00
-updated_at: 2026-12-24T23:02:36+08:00
+updated_at: 2026-12-25T07:42:22+08:00
 ---
 
 漫剧 Skill 大多是标准 `SKILL.md` 格式，能装进 Claude Code、Codex、WorkBuddy、OpenClaw（龙虾）等智能体。选哪个，主要看它对接哪个视频模型，以及做单集还是长连载。流程背景见 [[漫剧制作流程]]，几个主流 Skill 的深入比较见 [[漫剧 Skill 差异对比]]。
@@ -30,3 +30,13 @@ updated_at: 2026-12-24T23:02:36+08:00
 - **不想用终端**：manju-laoli-skill 可放进扣子、豆包、Dify；ai-manju-skills 可直接粘贴进聊天工具。
 - **30 集以上连载**：ManjuForge 管故事一致性，再配一个管画面一致性的 Skill。
 - **发布平台**：ManjuForge、ai-manju-skills 默认按抖音、红果的 9:16 竖屏来做，ManjuForge 也支持优酷横屏。
+
+## 在豆包工作里用
+
+截至 2026-12，豆包工作支持上传含 `SKILL.md` 的技能文件夹或 zip，AI 同事还可以直接填 GitHub 仓库地址添加；对话框里输入 `/` 或 `@` 调用。所以上表的 Skill 格式上都能导入，差别在于能跑到哪一步：
+
+- **只出文本的，可以直接用**：Seedance2-Storyboard-Generator、ManjuForge、ai-manju-skills、DirectorSkill、aigc-film-studio。产出的提示词可以交给豆包工作内置的「创意视频」技能出片，或拿到即梦里生成。
+- **官方声明适配豆包的**：manju-laoli-skill。README 写明兼容豆包智能体和扣子，会输出 JSON 并分块防截断；用豆包模型时推荐「分段稳妥模式」，分剧本、资产、分镜投喂、质检 4 步走。
+- **依赖本地脚本、命令行或接口的，不确定能跑通**：drama-skills（调用生成接口、本地创作台、剪辑）、shuohao-skills（各阶段 Python 检查脚本、生成参考图）、ai-mandrama-skills（即梦 CLI、edge-tts）。豆包工作的技能可以附带脚本，但官方文档没写明脚本的运行环境和能否调用外部接口，这类 Skill 仍建议放在 Claude Code、Codex 这类有终端的智能体里跑。
+
+以上依据豆包工作帮助中心与各项目 README，未实际测试。

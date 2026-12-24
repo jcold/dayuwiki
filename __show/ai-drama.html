@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+
+<title>AI 短剧工业化流水线</title>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --bg2: #151922;
+    --card: #1b2030;
+    --line: #2a3145;
+    --text: #e8eaf0;
+    --muted: #9aa3b8;
+    --accent: #f5a623;
+    --accent2: #4fc3f7;
+    --ok: #66bb6a;
+    --bad: #ef5350;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 16px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 88px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 32px; margin-bottom: 12px; letter-spacing: 1px; }
+  h3 { font-size: 20px; margin-bottom: 8px; }
+  .lead { color: var(--muted); font-size: 18px; max-width: 760px; margin-bottom: 40px; }
+  .tag {
+    display: inline-block; font-size: 13px; padding: 2px 10px; border-radius: 99px;
+    border: 1px solid var(--line); color: var(--muted); margin-bottom: 16px;
+  }
+  .accent { color: var(--accent); }
+  .sample { font-size: 12px; color: var(--muted); border: 1px dashed var(--line); border-radius: 6px; padding: 1px 6px; margin-left: 6px; font-weight: normal; }
+
+  /* 导航 */
+  nav {
+    position: sticky; top: 0; z-index: 10; background: rgba(13,15,20,.88);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+  }
+  nav .wrap { display: flex; gap: 24px; height: 56px; align-items: center; overflow-x: auto; white-space: nowrap; }
+  nav b { margin-right: auto; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 14px; }
+  nav a:hover { color: var(--text); }
+
+  /* 首屏 */
+  .hero { padding: 120px 0 100px; border-top: none; background: radial-gradient(ellipse at 70% 0%, #2a2140 0%, transparent 60%), radial-gradient(ellipse at 10% 80%, #12304a 0%, transparent 55%); }
+  .hero h1 { font-size: 52px; line-height: 1.25; margin-bottom: 20px; }
+  .hero p { font-size: 20px; color: var(--muted); max-width: 720px; }
+  .hero .steps-mini { margin-top: 48px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .hero .steps-mini span { background: var(--card); border: 1px solid var(--line); padding: 6px 14px; border-radius: 8px; font-size: 14px; }
+  .hero .steps-mini span.dim { opacity: .45; }
+  .hero .steps-mini i { color: var(--muted); font-style: normal; }
+  .hero .note { margin-top: 16px; font-size: 14px; color: var(--muted); }
+
+  /* 痛点 */
+  .pain { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .pain .item { background: var(--card); border-radius: var(--radius); padding: 22px 24px; border: 1px solid var(--line); }
+  .pain .q { color: var(--bad); font-weight: 600; margin-bottom: 6px; }
+  .pain .q::before { content: "✕ "; }
+  .pain .a { color: var(--text); }
+  .pain .a::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+
+  /* 流水线 */
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; counter-reset: step; }
+  .flow .st { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; position: relative; }
+  .flow .st::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; top: -12px; left: 16px; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: #111; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center;
+  }
+  .flow .st h3 { font-size: 17px; margin-top: 6px; }
+  .flow .st p { color: var(--muted); font-size: 14px; }
+  .flow .st .out { margin-top: 10px; font-size: 13px; color: var(--accent2); }
+  .flow .st .gate { margin-top: 6px; font-size: 13px; color: var(--accent); }
+  .flow .st.basic { opacity: .7; }
+  .legend { margin-top: 20px; font-size: 14px; color: var(--muted); }
+
+  /* 能力块 */
+  .cap { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; margin-bottom: 72px; }
+  .cap:last-child { margin-bottom: 0; }
+  .cap .num { font-size: 14px; color: var(--accent); font-weight: 700; letter-spacing: 2px; }
+  .cap h3 { font-size: 26px; margin: 6px 0 14px; }
+  .cap ul { list-style: none; }
+  .cap li { padding-left: 20px; position: relative; margin-bottom: 10px; color: #cfd4e0; }
+  .cap li::before { content: ""; position: absolute; left: 0; top: 11px; width: 8px; height: 8px; border-radius: 2px; background: var(--accent2); }
+  .demo { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .demo .dt { font-size: 13px; color: var(--muted); margin-bottom: 12px; display: flex; justify-content: space-between; }
+
+  /* 资产卡 */
+  .asset { display: flex; gap: 16px; }
+  .asset .views { display: grid; grid-template-columns: repeat(3, 64px); gap: 8px; }
+  .asset .views div { height: 96px; border-radius: 8px; background: linear-gradient(160deg, #3a3f63, #1f2336); display: flex; align-items: flex-end; justify-content: center; font-size: 11px; color: var(--muted); padding-bottom: 4px; }
+  .asset dl { font-size: 13px; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; }
+  .asset dt { color: var(--muted); }
+  .shots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 14px; max-width: 420px; }
+  .shots div { aspect-ratio: 9/16; border-radius: 6px; background: linear-gradient(180deg, #2d3450, #171b28); border: 1px solid #3c4566; font-size: 11px; color: var(--muted); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; }
+  .lock { font-size: 12px; color: var(--ok); margin-top: 10px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  .pill { display: inline-block; font-size: 12px; padding: 0 8px; border-radius: 99px; }
+  .pill.ok { background: rgba(102,187,106,.15); color: var(--ok); }
+  .pill.bad { background: rgba(239,83,80,.15); color: var(--bad); }
+  .pill.wait { background: rgba(245,166,35,.15); color: var(--accent); }
+
+  pre {
+    background: #0a0c10; border: 1px solid var(--line); border-radius: 10px; padding: 14px;
+    font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; color: #cfe3ff;
+    white-space: pre-wrap; line-height: 1.65;
+  }
+  .limits { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .limits div { background: var(--card); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+  .limits b { display: block; font-size: 18px; color: var(--accent); }
+
+  .graph { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .graph .col { display: flex; flex-direction: column; gap: 6px; }
+  .graph .n { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; text-align: center; }
+  .graph .n.hot { border-color: var(--accent); color: var(--accent); }
+  .graph .n.done { border-color: var(--ok); }
+  .graph .arr { color: var(--muted); }
+  .cost { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; background: var(--card); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+  .btn { background: var(--accent); color: #111; border-radius: 8px; padding: 4px 14px; font-weight: 600; font-size: 13px; }
+
+  .timeline { position: relative; height: 54px; margin-top: 6px; }
+  .timeline .tr { position: absolute; height: 18px; border-radius: 4px; font-size: 11px; padding-left: 6px; color: #111; display: flex; align-items: center; }
+
+  /* 交付物 */
+  .files { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .files div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .files b { display: block; margin-bottom: 4px; }
+  .files span { font-size: 13px; color: var(--muted); }
+
+  .models { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .models div { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .models p { color: var(--muted); font-size: 14px; }
+
+  /* 实测数据 */
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .metrics div { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; text-align: center; }
+  .metrics b { display: block; font-size: 22px; color: var(--text); margin-bottom: 6px; }
+  .metrics span { display: block; color: var(--muted); font-size: 14px; min-height: 44px; }
+  .metrics em { display: inline-block; margin-top: 14px; font-style: normal; font-size: 13px; color: var(--accent); border: 1px dashed var(--accent); border-radius: 99px; padding: 2px 12px; }
+
+  .cta { text-align: center; padding: 100px 0 120px; }
+  .cta h2 { font-size: 36px; }
+  .cta ol { display: inline-block; text-align: left; margin-top: 24px; color: #cfd4e0; font-size: 18px; }
+  .cta li { margin-bottom: 8px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px; border-top: 1px solid var(--line); }
+
+  @media (max-width: 860px) {
+    .hero h1 { font-size: 36px; }
+    .flow { grid-template-columns: 1fr 1fr; }
+    .cap { grid-template-columns: 1fr; gap: 20px; }
+    .metrics { grid-template-columns: 1fr 1fr; }
+  }
+  @media print {
+    nav { display: none; }
+    section { page-break-inside: avoid; padding: 48px 0; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <b>AI 短剧流水线</b>
+    <a href="#pain">为什么不一样</a>
+    <a href="#flow">全流程</a>
+    <a href="#cap">核心能力</a>
+    <a href="#deliver">交付物</a>
+    <a href="#metrics">评估指标</a>
+    <a href="#next">下一步</a>
+  </div>
+</nav>
+
+<!-- 首屏 -->
+<header class="hero">
+  <div class="wrap">
+    <span class="tag">AI 短剧 · 漫剧 · 工业化生产</span>
+    <h1>剧本和分镜只是开始。<br><span class="accent">从原著到成片</span>，每一步都有规则和关卡。</h1>
+    <p>多数 AI 短剧方案停在「写剧本、拆分镜」。真正决定能否量产、能否连载、成本能否控住的，是后面六步。</p>
+    <div class="steps-mini">
+      <span class="dim">原著改编</span><i>→</i>
+      <span class="dim">分集剧本</span><i>→</i>
+      <span>资产锁定</span><i>→</i>
+      <span>分镜</span><i>→</i>
+      <span>模型提示词</span><i>→</i>
+      <span>确认后生成</span><i>→</i>
+      <span>配音剪辑</span><i>→</i>
+      <span>质检复盘</span>
+    </div>
+    <p class="note">灰色：常见方案已经在做的部分　亮色：我们重点强化的部分</p>
+  </div>
+</header>
+
+<!-- 痛点 -->
+<section id="pain">
+  <div class="wrap">
+    <h2>AI 短剧量产时，真正会出问题的地方</h2>
+    <p class="lead">做一条样片不难，难的是做几十集、每集几十个镜头，还要稳定、可改、算得清账。</p>
+    <div class="pain">
+      <div class="item"><div class="q">同一个角色，每个镜头长得不一样</div><div class="a">角色、服装、场景先出参考图并锁定，之后每个镜头都引用同一套资产</div></div>
+      <div class="item"><div class="q">连载到二三十集，人设崩了、伏笔忘了</div><div class="a">角色档案、伏笔表、剧情摘要逐集更新，写下一集前先读</div></div>
+      <div class="item"><div class="q">提示词写得再好，模型也不照做</div><div class="a">按目标模型的时长、参考图数量、字数和敏感词限制来拆镜头、写提示词</div></div>
+      <div class="item"><div class="q">批量生成烧钱，改一句台词全部重来</div><div class="a">生成前先出任务清单和费用预估，确认再执行；改动只重做受影响的镜头</div></div>
+      <div class="item"><div class="q">质量靠人眼盯，集数一多就漏</div><div class="a">经验写成规则，各阶段自动检查，触碰红线直接打回</div></div>
+      <div class="item"><div class="q">最后拿到一堆片段，还得自己剪</div><div class="a">配音、配乐、字幕、响度统一后交付成片，并附可编辑的剪映草稿</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 全流程 -->
+<section id="flow">
+  <div class="wrap">
+    <h2>八步全流程，每一步都有产出物</h2>
+    <p class="lead">每一步的结果都存成文件，后一步引用前一步。任何一个镜头都能追溯到它的剧本、角色设定和提示词。</p>
+    <div class="flow">
+      <div class="st basic"><h3>原著分析与改编</h3><p>长篇先抽样、建章节索引，再切分集数，定每集核心矛盾和结尾钩子。</p><div class="out">产出：分集大纲</div><div class="gate">关卡：改编检查</div></div>
+      <div class="st basic"><h3>分集剧本</h3><p>写成可拍的剧本。竖屏剧前 3 秒必须有钩子。</p><div class="out">产出：剧本</div><div class="gate">关卡：人工确认</div></div>
+      <div class="st"><h3>资产锁定</h3><p>角色、换装、场景、道具先出参考图并锁定，再进入分镜。</p><div class="out">产出：视觉设定、资产卡</div><div class="gate">关卡：资产定稿</div></div>
+      <div class="st"><h3>分镜</h3><p>剧本逐句落到镜头：首帧、景别、运镜、时长。</p><div class="out">产出：分镜表</div><div class="gate">关卡：分镜自动检查</div></div>
+      <div class="st"><h3>模型提示词</h3><p>按目标视频模型的格式写，例如按秒分段的时间轴格式。</p><div class="out">产出：图片提示词、视频提示词</div></div>
+      <div class="st"><h3>确认后生成</h3><p>先列任务清单：数量、参考图、参数、预估费用，确认后批量执行。</p><div class="out">产出：图片、视频片段</div><div class="gate">关卡：费用确认</div></div>
+      <div class="st"><h3>配音、配乐与剪辑</h3><p>选取每段可用区间，烧录字幕，统一响度，导出成片。</p><div class="out">产出：剪辑单、成片、剪映草稿</div></div>
+      <div class="st"><h3>质检与复盘</h3><p>对照实际出片，回头修设定和提示词，规则持续沉淀。</p><div class="out">产出：检查报告</div><div class="gate">关卡：红线打回</div></div>
+    </div>
+    <p class="legend"><span style="color:var(--accent2)">蓝色</span>为产出物，<span style="color:var(--accent)">橙色</span>为质量关卡。</p>
+  </div>
+</section>
+
+<!-- 核心能力 -->
+<section id="cap">
+  <div class="wrap">
+    <h2>五项核心能力</h2>
+    <p class="lead">右侧为演示时展示的内容，页面内为示意样例。</p>
+
+    <!-- 1 一致性 -->
+    <div class="cap">
+      <div>
+        <div class="num">01 · 一致性</div>
+        <h3>同一个人，从第 1 集到第 30 集</h3>
+        <ul>
+          <li><b>画面一致：</b>先锁资产再拆分镜。角色完整描述逐字写进每一镜提示词，配合参考图和统一风格前缀，防止换脸、换衣、人物瞬移。</li>
+          <li><b>故事一致：</b>角色档案、世界观、伏笔表、剧情摘要作为记忆文件，每写完一集就更新。</li>
+          <li>两层一致性分开管理，长连载时同时生效。</li>
+        </ul>
+      </div>
+      <div class="demo">
+        <div class="dt"><span>角色资产卡</span><span class="sample">示例</span></div>
+        <div class="asset">
+          <div class="views"><div>正面</div><div>侧面</div><div>换装</div></div>
+          <dl>
+            <dt>角色</dt><dd>林晚</dd>
+            <dt>年龄</dt><dd>24 岁</dd>
+            <dt>外观</dt><dd>齐肩黑发，左眉尾小痣</dd>
+            <dt>常服</dt><dd>米白风衣，银色细链</dd>
+            <dt>画风</dt><dd>国漫厚涂，竖屏 9:16</dd>
+          </dl>
+        </div>
+        <div class="shots"><div>镜 03</div><div>镜 11</div><div>镜 18</div><div>镜 26</div><div>镜 41</div></div>
+        <div class="lock">● 资产已锁定 · 5 个镜头引用同一张资产卡</div>
+        <div class="dt" style="margin-top:20px"><span>伏笔表</span><span class="sample">示例</span></div>
+        <table>
+          <tr><th>伏笔</th><th>埋设</th><th>回收</th><th>状态</th></tr>
+          <tr><td>银链来历</td><td>第 3 集</td><td>第 17 集</td><td><span class="pill ok">已回收</span></td></tr>
+          <tr><td>父亲的旧账本</td><td>第 8 集</td><td>第 24 集</td><td><span class="pill wait">待回收</span></td></tr>
+          <tr><td>助理的身份</td><td>第 12 集</td><td>—</td><td><span class="pill wait">待回收</span></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- 2 质量门禁 -->
+    <div class="cap">
+      <div>
+        <div class="num">02 · 质量门禁</div>
+        <h3>把经验写成规则，让检查可以规模化</h3>
+        <ul>
+          <li>开工前先锁定关键选项：目标模型、画幅、画风、素材来源，没定就不开工。</li>
+          <li>改编、人物、剧本、分镜各阶段都有自动检查，分镜检查覆盖时长、景别、角色引用等。</li>
+          <li>设硬红线，触碰即打回，不靠人眼逐条盯。</li>
+          <li>跨文件核对：分镜里引用的角色和场景必须在设定中存在。</li>
+        </ul>
+      </div>
+      <div class="demo">
+        <div class="dt"><span>第 5 集 分镜检查报告</span><span class="sample">示例</span></div>
+        <table>
+          <tr><th>镜头</th><th>检查项</th><th>结果</th></tr>
+          <tr><td>镜 07</td><td>单段时长超过模型上限</td><td><span class="pill bad">打回</span></td></tr>
+          <tr><td>镜 12</td><td>引用角色「陈叔」未在设定中登记</td><td><span class="pill bad">打回</span></td></tr>
+          <tr><td>镜 15</td><td>参考图数量超过模型上限</td><td><span class="pill bad">打回</span></td></tr>
+          <tr><td>镜 19</td><td>提示词过长，建议精简</td><td><span class="pill wait">警告</span></td></tr>
+          <tr><td>其余镜头</td><td>全部检查项</td><td><span class="pill ok">通过</span></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3 模型边界 -->
+    <div class="cap">
+      <div>
+        <div class="num">03 · 懂模型</div>
+        <h3>镜头怎么拆，由模型的规矩决定</h3>
+        <ul>
+          <li>每个视频模型都有单段时长、参考图数量、提示词长度和敏感词限制。分镜时长和提示词长度按这些限制设计。</li>
+          <li>同一份分镜，可以输出不同模型需要的格式。</li>
+          <li>对白镜头选用支持唇形同步的模型，动作镜头按时间轴逐段描述。</li>
+          <li>每集结尾描述尾帧，用来衔接下一集的开场。</li>
+        </ul>
+      </div>
+      <div class="demo">
+        <div class="dt"><span>视频提示词：时间轴格式</span><span class="sample">示例</span></div>
+        <pre>【镜 11 · 竖屏 9:16 · 9 秒】参考图：林晚-常服、天台-夜
+0–3 秒：中景，林晚背对镜头站在天台边，风吹起风衣下摆，城市灯光虚化。
+3–6 秒：缓慢推近至近景，她转身，左手握紧银链。
+6–9 秒：特写，眼神由犹豫转为坚定，嘴角收紧。</pre>
+        <div class="limits">
+          <div><b>15 秒</b>Seedance 2.0 单段时长上限</div>
+          <div><b>9 张</b>Seedance 2.0 每次参考图上限</div>
+          <div><b>约 300 字</b>超过后指令遵循变差</div>
+          <div><b>首尾帧 + 唇形</b>可灵 Omni，适合对白镜头</div>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin-top:10px">模型参数截至 2026 年 12 月，随模型版本更新。</p>
+      </div>
+    </div>
+
+    <!-- 4 成本可控 -->
+    <div class="cap">
+      <div>
+        <div class="num">04 · 成本可控</div>
+        <h3>先看清单再花钱，改一处只重做一处</h3>
+        <ul>
+          <li>生成前列出任务清单：数量、参考图、参数、预估费用，确认后才调用生成接口。</li>
+          <li>每个镜头记录它依赖哪些剧本、角色和场景。上游改动后，只把受影响的镜头标为需要重做。</li>
+          <li>生成结果按输入缓存，没有变化的镜头不重复花钱。</li>
+        </ul>
+      </div>
+      <div class="demo">
+        <div class="dt"><span>修改第 5 集第 12 句台词后</span><span class="sample">示例</span></div>
+        <div class="graph">
+          <div class="col"><div class="n hot">剧本 第 5 集</div><div class="n done">角色 林晚</div><div class="n done">场景 天台</div></div>
+          <div class="arr">→</div>
+          <div class="col"><div class="n done">镜 10</div><div class="n hot">镜 11</div><div class="n hot">镜 12</div><div class="n done">镜 13</div></div>
+          <div class="arr">→</div>
+          <div class="col"><div class="n done">视频 10</div><div class="n hot">视频 11</div><div class="n hot">视频 12</div><div class="n done">视频 13</div></div>
+          <div class="arr">→</div>
+          <div class="col"><div class="n hot">配音与剪辑</div></div>
+        </div>
+        <div class="cost">
+          <span>需要重做：<b class="accent">2 个镜头</b>，其余 38 个沿用<br><span style="font-size:12px;color:var(--muted)">预估费用：按实际模型计价</span></span>
+          <span class="btn">确认生成</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 成片交付 -->
+    <div class="cap">
+      <div>
+        <div class="num">05 · 交付到成片</div>
+        <h3>交付的是成片，而且不把您锁死</h3>
+        <ul>
+          <li>配音、配乐、字幕、响度统一后导出成片，竖屏 9:16 适配抖音、红果，也可出横屏版本。</li>
+          <li>同时提供剪映草稿，您的后期团队可以接手精修。</li>
+          <li>剧本、设定、分镜、提示词都是独立的文本文件，不绑定某一家模型。换模型时，前期成果全部保留。</li>
+        </ul>
+      </div>
+      <div class="demo">
+        <div class="dt"><span>剪辑时间线</span><span class="sample">示例</span></div>
+        <div class="timeline">
+          <div class="tr" style="top:0;left:0;width:22%;background:#4fc3f7">镜 01</div>
+          <div class="tr" style="top:0;left:23%;width:18%;background:#4fc3f7">镜 02</div>
+          <div class="tr" style="top:0;left:42%;width:30%;background:#4fc3f7">镜 03</div>
+          <div class="tr" style="top:0;left:73%;width:27%;background:#4fc3f7">镜 04</div>
+          <div class="tr" style="top:22px;left:2%;width:60%;background:#f5a623">配音 林晚</div>
+          <div class="tr" style="top:22px;left:64%;width:34%;background:#f5a623">配音 陈叔</div>
+          <div class="tr" style="top:44px;left:0;width:100%;height:10px;background:#66bb6a"></div>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin-top:8px">画面 · 配音 · 配乐，字幕烧录，响度统一</p>
+        <div class="limits" style="margin-top:16px">
+          <div><b>成片</b>直接发布</div>
+          <div><b>剪映草稿</b>后期可接手</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 交付物 -->
+<section id="deliver">
+  <div class="wrap">
+    <h2>每一集，您拿到的不只是视频</h2>
+    <p class="lead">流程中的每一份文件都交付给您。它们是您自己的 IP 资产，可以复用到续集、衍生内容和其他平台。</p>
+    <div class="files">
+      <div><b>分集剧本</b><span>台词、动作、钩子</span></div>
+      <div><b>视觉设定</b><span>角色、服装、场景、道具资产卡</span></div>
+      <div><b>分镜表</b><span>首帧、景别、运镜、时长</span></div>
+      <div><b>图片提示词</b><span>可复用于海报、封面</span></div>
+      <div><b>视频提示词</b><span>按目标模型格式</span></div>
+      <div><b>剪辑单</b><span>素材区间、字幕、配音</span></div>
+      <div><b>记忆文件</b><span>角色档案、伏笔表、剧情摘要</span></div>
+      <div><b>成片与草稿</b><span>成片文件 + 剪映草稿</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 模型与平台 -->
+<section id="models">
+  <div class="wrap">
+    <h2>模型与发布平台</h2>
+    <p class="lead">按项目需要选择模型，前期成果不随模型更换而作废。</p>
+    <div class="models">
+      <div><h3>视频生成</h3><p>Seedance、可灵 Kling、Veo、MiniMax 等，按题材、镜头类型和预算选择。</p></div>
+      <div><h3>图片与资产</h3><p>GPT Image、Nano Banana 等，用于角色参考图、场景图和分镜图。</p></div>
+      <div><h3>配音与配乐</h3><p>AI 配音与配乐，支持中文多角色。</p></div>
+      <div><h3>发布平台</h3><p>抖音、红果短剧竖屏 9:16；优酷等横屏平台可单独出版本。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 评估指标：有实测结果后，把「试做后提供」换成数字 -->
+<section id="metrics">
+  <div class="wrap">
+    <h2>试做时一起量化的四项指标</h2>
+    <p class="lead">用您的题材试做一集，以下数据按实际制作记录，随成片一并提供，作为是否批量投产的依据。</p>
+    <div class="metrics">
+      <div><b>单集时长</b><span>成片实际时长，按目标平台规格</span><em>试做后提供</em></div>
+      <div><b>制作周期</b><span>从确认剧本到交付成片的天数</span><em>试做后提供</em></div>
+      <div><b>生成成本</b><span>按实际调用的模型计价，逐项列出</span><em>试做后提供</em></div>
+      <div><b>一次通过率</b><span>无需重新生成即可使用的镜头比例</span><em>试做后提供</em></div>
+    </div>
+  </div>
+</section>
+
+<!-- 下一步 -->
+<section id="next" class="cta">
+  <div class="wrap">
+    <h2>用您的一章内容，试做一集</h2>
+    <ol>
+      <li>提供一章小说或一个故事梗概</li>
+      <li>我们给出改编大纲、角色资产卡和分镜表，您确认</li>
+      <li>交付成片、剪映草稿和全部过程文件</li>
+    </ol>
+  </div>
+</section>
+
+<footer>AI 短剧工业化流水线 · 2026</footer>
+
+</body>
+</html>
