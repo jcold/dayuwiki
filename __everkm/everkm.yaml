@@ -11,6 +11,8 @@ config:
       children:
         - title: 漫剧
           url: /manju/
+        - title: 工作流
+          url: /workflow/
 
 folders:
   /:
@@ -20,3 +22,7 @@ folders:
     url_slug: manju
     breadcrumbs:
       - title: "[[漫剧]]"
+  /工作流/:
+    url_slug: workflow
+    breadcrumbs:
+      - title: "[[工作流]]"
