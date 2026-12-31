@@ -20,6 +20,7 @@ git push                    # 推到 master
 - Action 在 `master` 的任何推送时触发。需要手动重跑时：`gh workflow run deploy -R jcold/dayuwiki`，或在 GitHub 的 Actions 页面点 Run workflow。
 - 同步会 `--delete`：服务器上多出来的文件会被删掉。不要在 `/data/kbwiki/content` 里手改。
 - `.git`、`.github`、`.DS_Store` 不同步。以 `.` 开头的路径 kbwiki 本来也不对外提供。
+- 部署私钥写在 runner 的家目录，不进仓库工作区，避免被 rsync 到站点目录。
 
 本机预览可用 kbwiki 打开本目录。应急同步仍可用：
 

@@ -16,19 +16,21 @@ jobs:
       - name: SSH key for y5 rsync
         run: |
           test -n "${{ secrets.SSH_PRIVATE_KEY_GITHUB_DEPLOY }}" || { echo "missing secret SSH_PRIVATE_KEY_GITHUB_DEPLOY"; exit 1; }
-          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY_GITHUB_DEPLOY }}" > id_rsa_daobox
-          chmod 600 id_rsa_daobox
+          mkdir -p "$HOME/.ssh-deploy"
+          printf '%s\n' "${{ secrets.SSH_PRIVATE_KEY_GITHUB_DEPLOY }}" > "$HOME/.ssh-deploy/id_rsa_daobox"
+          chmod 600 "$HOME/.ssh-deploy/id_rsa_daobox"
 
       - uses: addnab/docker-run-action@v3
         with:
           image: instrumentisto/rsync-ssh
-          options: -v ${{ github.workspace }}:/work
+          options: -v ${{ github.workspace }}:/work -v /home/runner/.ssh-deploy:/ssh:ro
           run: |
             set -e
             test -f /work/index.md || { echo "missing index.md"; exit 1; }
-            ssh -o StrictHostKeyChecking=no -i /work/id_rsa_daobox -p 11022 \
+            test -f /ssh/id_rsa_daobox || { echo "missing /ssh/id_rsa_daobox"; exit 1; }
+            ssh -o StrictHostKeyChecking=no -i /ssh/id_rsa_daobox -p 11022 \
               root@y5.everkm.cn 'mkdir -p /data/kbwiki/content'
-            rsync -e "ssh -o StrictHostKeyChecking=no -i /work/id_rsa_daobox -p 11022" \
+            rsync -e "ssh -o StrictHostKeyChecking=no -i /ssh/id_rsa_daobox -p 11022" \
               --recursive \
               --verbose \
               --checksum \
@@ -38,6 +40,8 @@ jobs:
               --exclude '.git' \
               --exclude '.github' \
               --exclude '.DS_Store' \
+              --exclude 'id_rsa_daobox' \
+              --exclude 'semicolon_delimited_script' \
               /work/ \
               root@y5.everkm.cn:/data/kbwiki/content/
 
